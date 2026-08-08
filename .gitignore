@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+dist/
+dist-server/
+
+# Environment — never commit secrets
+.env
+.env.local
+.env.production
+
+# Firebase service account (if ever added)
+serviceAccountKey.json
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Build output
+build/

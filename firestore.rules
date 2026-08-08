@@ -1,0 +1,90 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ──────────────────────────────────────────────────────────
+    // Helper Functions
+    // ──────────────────────────────────────────────────────────
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return request.auth.uid == uid;
+    }
+
+    function validString(field, maxLen) {
+      return field is string && field.size() > 0 && field.size() <= maxLen;
+    }
+
+    // ──────────────────────────────────────────────────────────
+    // Users — own profile only
+    // ──────────────────────────────────────────────────────────
+
+    match /users/{uid} {
+      allow read, write: if isAuthenticated() && isOwner(uid);
+    }
+
+    // ──────────────────────────────────────────────────────────
+    // Workflows — owner-scoped
+    // ──────────────────────────────────────────────────────────
+
+    match /workflows/{workflowId} {
+      allow read:   if isAuthenticated() && isOwner(resource.data.ownerId);
+      allow create: if isAuthenticated()
+                    && isOwner(request.resource.data.ownerId)
+                    && validString(request.resource.data.title, 200)
+                    && validString(request.resource.data.ownerId, 128);
+      allow update: if isAuthenticated()
+                    && isOwner(resource.data.ownerId)
+                    && isOwner(request.resource.data.ownerId);
+      allow delete: if isAuthenticated() && isOwner(resource.data.ownerId);
+    }
+
+    // ──────────────────────────────────────────────────────────
+    // Executions — owner-scoped
+    // ──────────────────────────────────────────────────────────
+
+    match /executions/{executionId} {
+      allow read:   if isAuthenticated() && isOwner(resource.data.ownerId);
+      allow create: if isAuthenticated()
+                    && isOwner(request.resource.data.ownerId)
+                    && validString(request.resource.data.workflowId, 128);
+      allow update: if isAuthenticated() && isOwner(resource.data.ownerId);
+      allow delete: if isAuthenticated() && isOwner(resource.data.ownerId);
+    }
+
+    // ──────────────────────────────────────────────────────────
+    // Job Matches — owner-scoped
+    // ──────────────────────────────────────────────────────────
+
+    match /jobMatches/{uid}/jobs/{jobId} {
+      allow read, write: if isAuthenticated() && isOwner(uid);
+    }
+
+    // ──────────────────────────────────────────────────────────
+    // Decision Logs — owner-scoped, append-only (no deletes)
+    // ──────────────────────────────────────────────────────────
+
+    match /decisionLogs/{uid}/logs/{logId} {
+      allow read:   if isAuthenticated() && isOwner(uid);
+      allow create: if isAuthenticated()
+                    && isOwner(uid)
+                    && validString(request.resource.data.executionId, 128)
+                    && request.resource.data.confidence is number
+                    && request.resource.data.confidence >= 0
+                    && request.resource.data.confidence <= 100;
+      allow update, delete: if false; // Immutable audit log
+    }
+
+    // ──────────────────────────────────────────────────────────
+    // Deny everything else
+    // ──────────────────────────────────────────────────────────
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
