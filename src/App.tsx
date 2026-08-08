@@ -15,6 +15,7 @@ const WorkflowGenPage = lazy(() => import('./pages/WorkflowGenPage').then(m => (
 const ExecutionsPage = lazy(() => import('./pages/ExecutionsPage').then(m => ({ default: m.ExecutionsPage })));
 const EscalationsPage = lazy(() => import('./pages/EscalationsPage').then(m => ({ default: m.EscalationsPage })));
 const AuditLogsPage = lazy(() => import('./pages/AuditLogsPage').then(m => ({ default: m.AuditLogsPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then(m => ({ default: m.SettingsPage })));
 
 const PageLoader = () => (
   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -40,10 +41,11 @@ const AppShell: React.FC<{ children: React.ReactNode; showRightPanel?: boolean }
 
   return (
     <div className="app-shell">
+      <a href="#main-content" className="skip-to-content">Skip to main content</a>
       <TopNav escalationCount={escalationCount} />
       <div className="app-body">
         <LeftSidebar automationScore={automationScore} escalationCount={escalationCount} />
-        <main className="app-main">
+        <main className="app-main" id="main-content" tabIndex={-1}>
           <Suspense fallback={<PageLoader />}>
             {children}
           </Suspense>
@@ -88,6 +90,7 @@ export default function App() {
         <Route path="/executions" element={<WideRoute><ExecutionsPage /></WideRoute>} />
         <Route path="/escalations" element={<WideRoute><EscalationsPage /></WideRoute>} />
         <Route path="/logs" element={<WideRoute><AuditLogsPage /></WideRoute>} />
+        <Route path="/settings" element={<WideRoute><SettingsPage /></WideRoute>} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
