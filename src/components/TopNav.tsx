@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   FiGrid, FiGitBranch, FiPlayCircle, FiLink,
-  FiFileText, FiSettings, FiBell, FiChevronDown, FiPlus
+  FiFileText, FiSettings, FiBell, FiChevronDown, FiPlus, FiMenu, FiX
 } from 'react-icons/fi';
 import { HiOutlineCpuChip } from 'react-icons/hi2';
 import { useAuth } from '../hooks/useAuth';
@@ -18,9 +18,11 @@ const NAV_TABS = [
 
 interface TopNavProps {
   escalationCount?: number;
+  onMenuToggle?: () => void;
+  isSidebarOpen?: boolean;
 }
 
-export const TopNav: React.FC<TopNavProps> = ({ escalationCount = 0 }) => {
+export const TopNav: React.FC<TopNavProps> = ({ escalationCount = 0, onMenuToggle, isSidebarOpen }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { user, logout } = useAuth();
@@ -31,6 +33,17 @@ export const TopNav: React.FC<TopNavProps> = ({ escalationCount = 0 }) => {
 
   return (
     <header className="topnav" role="banner">
+      {/* Mobile hamburger */}
+      <button
+        type="button"
+        className="topnav-hamburger"
+        onClick={onMenuToggle}
+        aria-label={isSidebarOpen ? 'Close navigation menu' : 'Open navigation menu'}
+        aria-expanded={isSidebarOpen}
+      >
+        {isSidebarOpen ? <FiX size={20} /> : <FiMenu size={20} />}
+      </button>
+
       {/* Logo */}
       <div
         className="topnav-logo"
@@ -46,7 +59,7 @@ export const TopNav: React.FC<TopNavProps> = ({ escalationCount = 0 }) => {
         </div>
         <div className="topnav-logo-text">
           <h1>FlowPilot AI</h1>
-          <p>Autonomous Digital Employee</p>
+          <p className="topnav-logo-subtitle">Autonomous Digital Employee</p>
         </div>
       </div>
 
@@ -75,12 +88,12 @@ export const TopNav: React.FC<TopNavProps> = ({ escalationCount = 0 }) => {
       <div className="topnav-right">
         <button
           type="button"
-          className="btn-green"
+          className="btn-green topnav-new-btn"
           onClick={() => navigate('/workflows/new')}
           aria-label="Create new workflow"
         >
           <FiPlus size={13} aria-hidden="true" />
-          New Workflow
+          <span className="topnav-new-btn-label">New Workflow</span>
         </button>
 
         <button
@@ -107,7 +120,7 @@ export const TopNav: React.FC<TopNavProps> = ({ escalationCount = 0 }) => {
           aria-label="User Account Menu"
           style={{ position: 'relative' }}
         >
-          <div className="topnav-user-info">
+          <div className="topnav-user-info topnav-user-info-desktop">
             <div className="topnav-user-name">{user?.displayName?.split(' ')[0] || 'Admin'} {user?.displayName?.split(' ').slice(1).join(' ')}</div>
             <div className="topnav-user-role" style={{ color: '#4B5563', fontWeight: 600 }}>Admin</div>
           </div>

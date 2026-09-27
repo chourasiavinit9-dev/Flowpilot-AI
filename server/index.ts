@@ -7,7 +7,7 @@ import cors from 'cors';
 import { searchJobs } from './jobSearchService.js';
 import { sendEmail, verifySmtpConnection } from './emailService.js';
 import { synthesizeColdEmail } from './geminiService.js';
-import { startScheduler, triggerManualRun, SCHEDULED_JOB_PARAMS } from './automationEngine.js';
+import { startScheduler, stopScheduler, schedulerRunning, triggerManualRun, SCHEDULED_JOB_PARAMS } from './automationEngine.js';
 
 const app = express();
 const PORT = parseInt(process.env.API_PORT || '3001', 10);
@@ -168,10 +168,28 @@ app.post('/api/automation/run-now', async (req, res) => {
   }
 });
 
-app.get('/api/automation/status', (_req, res) => {
+app.post('/api/automation/stop', (_req, res) => {
+  stopScheduler();
+  res.json({
+    success: true,
+    schedulerActive: false,
+    message: 'Automatic mail dispatcher successfully stopped. All emails now require human review.',
+  });
+});
+
+app.post('/api/automation/start', (_req, res) => {
+  startScheduler();
   res.json({
     success: true,
     schedulerActive: true,
+    message: 'Automatic mail dispatcher started.',
+  });
+});
+
+app.get('/api/automation/status', (_req, res) => {
+  res.json({
+    success: true,
+    schedulerActive: schedulerRunning && process.env.ENABLE_AUTO_MAIL === 'true',
     schedule: process.env.JOB_SEARCH_SCHEDULE || '0 8 * * * (daily 8:00 AM IST)',
     autoApproveThreshold: 90,
     defaultParams: SCHEDULED_JOB_PARAMS,
@@ -192,8 +210,12 @@ app.listen(PORT, () => {
   console.log(`   Gemini: ${process.env.GEMINI_API_KEY ? '✓ API key set' : '⚠ No key (template emails)'}`);
   console.log('');
 
-  // Start the autonomous workflow scheduler
-  startScheduler();
+  // Start scheduler only if explicitly enabled in environment
+  if (process.env.ENABLE_AUTO_MAIL === 'true') {
+    startScheduler();
+  } else {
+    console.log('🛑 Automatic mail scheduler is STOPPED by default (ENABLE_AUTO_MAIL=false).');
+  }
 });
 
 export default app;

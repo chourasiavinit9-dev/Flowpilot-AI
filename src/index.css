@@ -826,3 +826,208 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .scrollbar-none::-webkit-scrollbar { display: none; }
 .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ───────────────────────────────────────────
+   MOBILE RESPONSIVE — Hamburger hidden on desktop
+─────────────────────────────────────────── */
+.topnav-hamburger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  margin-right: 8px;
+}
+.topnav-hamburger:hover { background: var(--bg-base); color: var(--text-primary); }
+
+/* Sidebar backdrop overlay for mobile */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 199;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* ───────────────────────────────────────────
+   TABLET (≤ 1024px) — hide right panel
+─────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .right-panel { display: none; }
+}
+
+/* ───────────────────────────────────────────
+   MOBILE (≤ 768px) — drawer sidebar, compact topnav
+─────────────────────────────────────────── */
+@media (max-width: 768px) {
+  /* Show hamburger */
+  .topnav-hamburger { display: flex; }
+
+  /* Collapse nav tabs in topnav */
+  .topnav-tabs { display: none; }
+
+  /* Hide subtitle text under logo on small screens */
+  .topnav-logo-subtitle { display: none; }
+
+  /* Hide user name/role text on mobile */
+  .topnav-user-info-desktop { display: none; }
+
+  /* Hide "New Workflow" text label; keep icon only */
+  .topnav-new-btn-label { display: none; }
+  .topnav-new-btn { padding: 7px 10px; min-width: unset; }
+
+  /* Topnav padding adjustment */
+  .topnav { padding: 0 12px; gap: 0; }
+
+  /* Sidebar becomes a fixed overlay drawer */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: -240px;
+    width: 240px;
+    height: 100%;
+    z-index: 200;
+    transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: none;
+    padding-top: 56px; /* push content below topnav height */
+  }
+
+  /* Show backdrop when sidebar is open */
+  .sidebar-mobile-open + * .sidebar-backdrop,
+  .sidebar-backdrop { display: block; }
+
+  /* When sidebar is open, slide it in */
+  .sidebar.sidebar-mobile-open {
+    left: 0;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.15);
+  }
+
+  /* Page content takes full width */
+  .page-content { padding: 14px 12px; }
+
+  /* Stat cards — single column on mobile */
+  .stat-grid-mobile {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Stat card compact on mobile */
+  .stat-card { padding: 12px; gap: 10px; }
+  .stat-value { font-size: 20px; }
+  .stat-icon { width: 36px; height: 36px; font-size: 16px; border-radius: 10px; }
+
+  /* Workflow row — simpler layout on mobile */
+  .workflow-row {
+    grid-template-columns: 32px 1fr 24px;
+  }
+  .workflow-row > *:nth-child(3),
+  .workflow-row > *:nth-child(4) { display: none; }
+  .workflow-row > *:last-child { display: flex; }
+
+  /* Card header stack on mobile */
+  .card-header { flex-wrap: wrap; gap: 8px; }
+
+  /* Escalation modal full screen on mobile */
+  .escalation-modal-overlay { align-items: flex-end; padding: 0; }
+  .escalation-modal-content {
+    border-radius: 20px 20px 0 0 !important;
+    max-height: 90vh !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+/* ───────────────────────────────────────────
+   SMALL MOBILE (≤ 480px) — further reductions
+─────────────────────────────────────────── */
+@media (max-width: 480px) {
+  body { font-size: 13px; }
+
+  .topnav { height: 52px; padding: 0 10px; }
+  .topnav-logo-icon { width: 28px; height: 28px; font-size: 14px; }
+  .topnav-logo-text h1 { font-size: 12px; }
+
+  .page-content { padding: 10px; }
+
+  .stat-grid-mobile {
+    grid-template-columns: 1fr !important;
+  }
+
+  .stat-card { padding: 10px; }
+  .stat-value { font-size: 18px; }
+
+  .card-body { padding: 10px 12px; }
+  .card-header { padding: 10px 12px 0; }
+
+  .btn-primary, .btn-green, .btn-secondary {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  /* AI employee tab strip becomes scrollable */
+  .ai-employee-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .ai-employee-tabs::-webkit-scrollbar { display: none; }
+}
+
+/* ───────────────────────────────────────────
+   RESPONSIVE GRID HELPERS (used in pages)
+─────────────────────────────────────────── */
+.grid-cols-2-sm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 640px) {
+  .grid-cols-2-sm { grid-template-columns: 1fr; gap: 10px; }
+}
+
+.grid-cols-3-md {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 900px) {
+  .grid-cols-3-md { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .grid-cols-3-md { grid-template-columns: 1fr; gap: 10px; }
+}
+
+.grid-cols-4-lg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+@media (max-width: 1100px) {
+  .grid-cols-4-lg { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .grid-cols-4-lg { grid-template-columns: 1fr 1fr; gap: 10px; }
+}
+@media (max-width: 400px) {
+  .grid-cols-4-lg { grid-template-columns: 1fr; }
+}
+
+/* Touch-friendly tap targets */
+@media (max-width: 768px) {
+  .sidebar-nav-item { min-height: 44px; }
+  .topnav-tab { min-height: 44px; }
+  .btn-primary, .btn-green, .btn-secondary { min-height: 40px; }
+}
+

@@ -193,7 +193,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* 5 Dynamic Stat Cards (Recruitment or Global) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12, marginBottom: 18 }}>
+      <div className="stat-grid-mobile" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12, marginBottom: 18 }}>
         {selectedDept === 'recruitment' ? (
           <>
             <div className="stat-card">

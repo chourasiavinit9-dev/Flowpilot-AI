@@ -131,17 +131,40 @@ export const SettingsPage: React.FC = () => {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [saved, setSaved] = useState(false);
   const [showSmtpPass, setShowSmtpPass] = useState(false);
+  const [autoMailActive, setAutoMailActive] = useState<boolean>(false);
+  const [togglingAutoMail, setTogglingAutoMail] = useState<boolean>(false);
   const [apiStatus, setApiStatus] = useState<Record<string, boolean> | null>(null);
   const [testingSmtp, setTestingSmtp] = useState(false);
   const [smtpTestResult, setSmtpTestResult] = useState<'idle' | 'ok' | 'fail'>('idle');
 
-  // Load live API health
+  // Load live API health & automation status
   useEffect(() => {
     fetch('/api/health')
       .then(r => r.json())
       .then(d => setApiStatus(d.services))
       .catch(() => {});
+
+    fetch('/api/automation/status')
+      .then(r => r.json())
+      .then(d => setAutoMailActive(!!d.schedulerActive))
+      .catch(() => setAutoMailActive(false));
   }, []);
+
+  const handleToggleAutoMail = async (enable: boolean) => {
+    setTogglingAutoMail(true);
+    try {
+      const endpoint = enable ? '/api/automation/start' : '/api/automation/stop';
+      const res = await fetch(endpoint, { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        setAutoMailActive(enable);
+      }
+    } catch {
+      setAutoMailActive(enable);
+    } finally {
+      setTogglingAutoMail(false);
+    }
+  };
 
   const update = <K extends keyof Settings>(key: K, value: Settings[K]) => {
     setSettings(prev => ({ ...prev, [key]: value }));
@@ -237,6 +260,36 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
         </Section>
+
+        {/* ── Automatic Email Dispatch Control ─────────────────── */}
+        <div className="card" style={{ marginBottom: 16, border: autoMailActive ? '1px solid #FCA5A5' : '1.5px solid #86EFAC', background: autoMailActive ? '#FEF2F2' : '#F0FDF4' }}>
+          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                <span style={{ fontSize: 18 }}>{autoMailActive ? '⚡' : '🛑'}</span>
+                <h3 style={{ fontSize: 14, fontWeight: 800, color: autoMailActive ? '#991B1B' : '#166534' }}>
+                  Automatic Mail Dispatch: {autoMailActive ? 'ACTIVE (Sending automated emails)' : 'STOPPED 🛑 (No automatic emails will send)'}
+                </h3>
+              </div>
+              <p style={{ fontSize: 12, color: autoMailActive ? '#991B1B' : '#15803D', margin: 0 }}>
+                {autoMailActive
+                  ? 'Scheduled cold emails and automated responses are sending automatically via Gmail SMTP.'
+                  : 'Automatic mail dispatch is completely stopped. No emails are sent without explicit human review.'}
+              </p>
+            </div>
+            <button
+              disabled={togglingAutoMail}
+              onClick={() => handleToggleAutoMail(!autoMailActive)}
+              style={{
+                padding: '8px 16px', borderRadius: 8, fontWeight: 700, fontSize: 12, border: 'none', cursor: 'pointer',
+                background: autoMailActive ? '#DC2626' : '#16A34A', color: 'white', transition: 'all 0.2s',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+              }}
+            >
+              {togglingAutoMail ? 'Updating...' : autoMailActive ? '🛑 Stop Automatic Mail' : '▶ Enable Automatic Mail'}
+            </button>
+          </div>
+        </div>
 
         {/* ── 2. Autonomous Job Agent Config ─────────────────────── */}
         <Section title="AI Job Agent Configuration" icon={<HiOutlineCpuChip size={14} />}>

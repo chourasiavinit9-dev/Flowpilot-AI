@@ -24,11 +24,15 @@ const BOTTOM_ITEMS = [
 interface LeftSidebarProps {
   automationScore?: number;
   escalationCount?: number;
+  isMobileOpen?: boolean;
+  onClose?: () => void;
 }
 
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   automationScore = 98,
   escalationCount = 0,
+  isMobileOpen = false,
+  onClose,
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -36,10 +40,27 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   const isActive = (path: string) =>
     pathname === path || (path !== '/dashboard' && pathname.startsWith(path));
 
+  const handleNav = (path: string) => {
+    navigate(path);
+    onClose?.(); // close drawer on mobile after navigation
+  };
+
   return (
-    <aside className="sidebar" aria-label="Sidebar navigation">
-      {/* Main Nav */}
-      <nav className="sidebar-section" style={{ flex: 1 }} aria-label="Primary sidebar menu">
+    <>
+      {/* Mobile backdrop */}
+      {isMobileOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`sidebar${isMobileOpen ? ' sidebar-mobile-open' : ''}`}
+        aria-label="Sidebar navigation"
+      >
+        {/* Main Nav */}
+        <nav className="sidebar-section" style={{ flex: 1 }} aria-label="Primary sidebar menu">
         {NAV_ITEMS.map(item => {
           const Icon = item.icon;
           const active = isActive(item.path);
@@ -47,7 +68,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             <button
               key={item.path}
               type="button"
-              onClick={() => navigate(item.path)}
+              onClick={() => handleNav(item.path)}
               className={`sidebar-nav-item ${active ? 'active' : ''}`}
               aria-current={active ? 'page' : undefined}
               aria-label={item.label}
@@ -121,7 +142,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             <button
               key={item.path}
               type="button"
-              onClick={() => navigate(item.path)}
+              onClick={() => handleNav(item.path)}
               className={`sidebar-nav-item ${active ? 'active' : ''}`}
               aria-current={active ? 'page' : undefined}
               aria-label={item.label}
@@ -133,5 +154,6 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         })}
       </nav>
     </aside>
+    </>
   );
 };

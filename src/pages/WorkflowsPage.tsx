@@ -45,6 +45,24 @@ export const WorkflowsPage: React.FC = () => {
   const [runningId, setRunningId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<AIEmployeeCategory | 'all'>('all');
 
+  const [autoMailActive, setAutoMailActive] = useState<boolean>(false);
+
+  React.useEffect(() => {
+    fetch('/api/automation/status')
+      .then(r => r.json())
+      .then(d => setAutoMailActive(!!d.schedulerActive))
+      .catch(() => setAutoMailActive(false));
+  }, []);
+
+  const handleStopAutoMail = async () => {
+    try {
+      await fetch('/api/automation/stop', { method: 'POST' });
+      setAutoMailActive(false);
+    } catch {
+      setAutoMailActive(false);
+    }
+  };
+
   const filteredWorkflows = activeTab === 'all'
     ? workflows
     : workflows.filter(w => w.employeeCategory === activeTab);
@@ -67,6 +85,18 @@ export const WorkflowsPage: React.FC = () => {
             </h1>
             <span style={{ fontSize: 11, fontWeight: 700, background: '#DCFCE7', color: '#15803D', padding: '2px 8px', borderRadius: 99 }}>
               ● {workflows.length} Pipelines Deployed
+            </span>
+            <span
+              onClick={handleStopAutoMail}
+              style={{
+                fontSize: 11, fontWeight: 700,
+                background: autoMailActive ? '#FEE2E2' : '#FEF3C7',
+                color: autoMailActive ? '#DC2626' : '#D97706',
+                padding: '2px 8px', borderRadius: 99, cursor: 'pointer'
+              }}
+              title="Click to stop automatic mail dispatch"
+            >
+              {autoMailActive ? '⚡ Auto-Mail: ACTIVE (Click to STOP)' : '🛑 Auto-Mail: STOPPED'}
             </span>
           </div>
           <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>

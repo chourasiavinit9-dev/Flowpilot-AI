@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { TopNav } from './components/TopNav';
 import { LeftSidebar } from './components/LeftSidebar';
@@ -34,7 +34,7 @@ const PageLoader = () => (
 const AppShell: React.FC<{ children: React.ReactNode; showRightPanel?: boolean }> = ({ children, showRightPanel = true }) => {
   const { user } = useAuth();
   const { executions, metrics } = useExecutions(user?.uid || '');
-
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const escalationCount = executions.filter(e => e.status === 'escalated').length;
   const automationScore = Math.round(metrics?.automation_rate ?? 98);
@@ -42,9 +42,18 @@ const AppShell: React.FC<{ children: React.ReactNode; showRightPanel?: boolean }
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-to-content">Skip to main content</a>
-      <TopNav escalationCount={escalationCount} />
+      <TopNav
+        escalationCount={escalationCount}
+        onMenuToggle={() => setSidebarOpen(o => !o)}
+        isSidebarOpen={sidebarOpen}
+      />
       <div className="app-body">
-        <LeftSidebar automationScore={automationScore} escalationCount={escalationCount} />
+        <LeftSidebar
+          automationScore={automationScore}
+          escalationCount={escalationCount}
+          isMobileOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+        />
         <main className="app-main" id="main-content" tabIndex={-1}>
           <Suspense fallback={<PageLoader />}>
             {children}

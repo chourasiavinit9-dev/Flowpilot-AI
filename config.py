@@ -6,7 +6,7 @@ share this single config and the same core engine.
 
 # --- Gemini ---
 GEMINI_API_KEY = "PASTE_YOUR_GEMINI_API_KEY_HERE"
-GEMINI_MODEL = "gemini-2.0-flash"
+GEMINI_MODEL = "gemini-1.5-flash"
 
 # --- Google Sheets (single spreadsheet, multiple tabs act as tables) ---
 SPREADSHEET_ID = "PASTE_YOUR_SHEET_ID_HERE"
@@ -19,7 +19,7 @@ YOUR_NAME = "Alex"                  # used in email sign-offs
 YOUR_BUSINESS = "Alex Freelance Design"
 SUPPORT_LABEL = "Support"           # Gmail label the agent polls for new tickets
 SUPPORT_PROCESSED_LABEL = "Support/AutoHandled"
-SEND_REAL_EMAILS = True             # False = print instead of sending, for safe testing
+SEND_REAL_EMAILS = False            # False = print/draft instead of sending automatically
 
 # --- Stripe (test mode) ---
 STRIPE_API_KEY = "PASTE_YOUR_STRIPE_TEST_SECRET_KEY_HERE"

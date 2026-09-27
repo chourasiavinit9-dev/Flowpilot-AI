@@ -17,6 +17,19 @@ import { getFirestore, Firestore } from 'firebase-admin/firestore';
 
 let db: Firestore | null = null;
 let adminApp: App | null = null;
+let activeCronTask: cron.ScheduledTask | null = null;
+export let schedulerRunning = false;
+
+export function stopScheduler() {
+  if (activeCronTask) {
+    activeCronTask.stop();
+    activeCronTask = null;
+  }
+  schedulerRunning = false;
+  process.env.ENABLE_AUTO_MAIL = 'false';
+  console.log('[Scheduler] 🛑 Automatic mail scheduler STOPPED.');
+}
+
 
 function initFirebaseAdmin() {
   try {
@@ -139,42 +152,48 @@ export async function runAutonomousJobAgent(
 
     console.log(`[AutoRun] Auto-approve queue: ${autoApproveJobs.length} jobs | Human review queue: ${queueJobs.length} jobs`);
 
-    // ── Phase 4: Send auto-approved emails ───────────────────────────
-    console.log('[AutoRun] Phase 4: Dispatching auto-approved cold emails via SMTP...');
-
-    const smtpConfigured = !!(process.env.SMTP_USER && process.env.SMTP_PASS);
+    // ── Phase 4: Send auto-approved emails (if auto-mail enabled) ───────────────────────────
+    const autoMailEnabled = process.env.ENABLE_AUTO_MAIL === 'true' && schedulerRunning;
     const sentJobs: JobMatch[] = [];
+    const smtpConfigured = !!(process.env.SMTP_USER && process.env.SMTP_PASS);
 
-    for (const job of autoApproveJobs) {
-      if (!job.emailDraft.subject || !job.emailDraft.body) {
-        console.warn(`[AutoRun] Skipping ${job.company} — no email draft generated`);
-        continue;
-      }
+    if (!autoMailEnabled) {
+      console.log('[AutoRun] 🛑 Automatic mail dispatch is STOPPED — moving all jobs to Human Review / Escalations queue');
+      queueJobs.push(...autoApproveJobs);
+    } else {
+      console.log('[AutoRun] Phase 4: Dispatching auto-approved cold emails via SMTP...');
 
-      const emailResult = await sendEmail({
-        to: job.hiringManager.email,
-        subject: job.emailDraft.subject,
-        body: job.emailDraft.body,
-        fromName: 'FlowPilot AI',
-      });
-
-      if (emailResult.success) {
-        result.emailsSent++;
-        sentJobs.push(job);
-        console.log(`[AutoRun] ✓ Sent to ${job.hiringManager.name} (${job.company}) — ID: ${emailResult.messageId}`);
-
-        // Mark as sent in Firestore
-        if (db) {
-          await db.collection('autoRuns').doc(runId).collection('jobs').doc(job.id).update({
-            status: 'sent',
-            sentAt: new Date().toISOString(),
-            messageId: emailResult.messageId,
-            simulated: !smtpConfigured,
-          });
+      for (const job of autoApproveJobs) {
+        if (!job.emailDraft.subject || !job.emailDraft.body) {
+          console.warn(`[AutoRun] Skipping ${job.company} — no email draft generated`);
+          continue;
         }
-      } else {
-        result.emailsFailed++;
-        console.error(`[AutoRun] ✗ Failed to send to ${job.company}: ${emailResult.error}`);
+
+        const emailResult = await sendEmail({
+          to: job.hiringManager.email,
+          subject: job.emailDraft.subject,
+          body: job.emailDraft.body,
+          fromName: 'FlowPilot AI',
+        });
+
+        if (emailResult.success) {
+          result.emailsSent++;
+          sentJobs.push(job);
+          console.log(`[AutoRun] ✓ Sent to ${job.hiringManager.name} (${job.company}) — ID: ${emailResult.messageId}`);
+
+          // Mark as sent in Firestore
+          if (db) {
+            await db.collection('autoRuns').doc(runId).collection('jobs').doc(job.id).update({
+              status: 'sent',
+              sentAt: new Date().toISOString(),
+              messageId: emailResult.messageId,
+              simulated: !smtpConfigured,
+            });
+          }
+        } else {
+          result.emailsFailed++;
+          console.error(`[AutoRun] ✗ Failed to send to ${job.company}: ${emailResult.error}`);
+        }
       }
     }
 
@@ -291,6 +310,7 @@ https://prompts-war-91841.web.app
 // ─── Scheduled Cron Jobs ──────────────────────────────────────────────────────
 
 export function startScheduler() {
+  stopScheduler();
   initFirebaseAdmin();
 
   const schedule = process.env.JOB_SEARCH_SCHEDULE || '0 8 * * *'; // Default: 8:00 AM daily
@@ -301,13 +321,15 @@ export function startScheduler() {
   console.log(`[Scheduler] Auto-approve threshold: ≥ ${AUTO_APPROVE_THRESHOLD}% match score`);
   console.log(`[Scheduler] Job params:`, JSON.stringify(SCHEDULED_JOB_PARAMS, null, 2));
 
-  cron.schedule(schedule, async () => {
+  activeCronTask = cron.schedule(schedule, async () => {
     console.log(`\n[Scheduler] 🔔 Cron triggered at ${new Date().toISOString()}`);
     await runAutonomousJobAgent(SCHEDULED_JOB_PARAMS);
   }, {
     timezone: 'Asia/Kolkata', // IST timezone
   });
 
+  schedulerRunning = true;
+  process.env.ENABLE_AUTO_MAIL = 'true';
   console.log(`[Scheduler] ✓ Scheduler active — waiting for next trigger`);
 }
 
