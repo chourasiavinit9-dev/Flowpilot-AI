@@ -62,7 +62,7 @@ export const AuditLogsPage: React.FC = () => {
       </div>
 
       {/* Stats Bar */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20 }}>
+      <div className="grid-cols-4-lg" style={{ marginBottom: 20 }}>
         {[
           { label: 'Total Logged Actions', value: allLogs.length, color: '#7C3AED' },
           { label: 'Verified Decisions', value: allLogs.filter(l => l.verification_status === 'verified').length, color: '#16A34A' },
@@ -122,7 +122,9 @@ export const AuditLogsPage: React.FC = () => {
       </div>
 
       {/* Log Table */}
-      <div className="card">
+      <div className="card" style={{ overflow: 'hidden' }}>
+        <div className="table-responsive">
+          <div style={{ minWidth: 680 }}>
         {/* Table Header */}
         <div style={{
           display: 'grid', gridTemplateColumns: '90px 90px 110px 1.2fr 2fr 70px',
@@ -180,6 +182,8 @@ export const AuditLogsPage: React.FC = () => {
             No logs match your search query or phase filter.
           </div>
         )}
+          </div>
+        </div>
       </div>
     </div>
   );

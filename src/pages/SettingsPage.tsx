@@ -293,7 +293,7 @@ export const SettingsPage: React.FC = () => {
 
         {/* ── 2. Autonomous Job Agent Config ─────────────────────── */}
         <Section title="AI Job Agent Configuration" icon={<HiOutlineCpuChip size={14} />}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="grid-cols-2-sm">
             <Field label="🎯 Target Role">
               <input className="input-field" value={settings.jobRole} onChange={e => update('jobRole', e.target.value)} placeholder="Backend Engineer" />
             </Field>
@@ -315,7 +315,7 @@ export const SettingsPage: React.FC = () => {
           <Field label="⚡ Required Skills (comma-separated)">
             <input className="input-field" value={settings.jobSkills} onChange={e => update('jobSkills', e.target.value)} placeholder="Go, Node.js, PostgreSQL, AWS" />
           </Field>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="grid-cols-2-sm">
             <Field label="📅 Experience (years)">
               <input className="input-field" type="number" value={settings.jobExperienceYears} onChange={e => update('jobExperienceYears', Number(e.target.value))} />
             </Field>
@@ -341,7 +341,7 @@ export const SettingsPage: React.FC = () => {
 
         {/* ── 3. Email / SMTP ─────────────────────────────────────── */}
         <Section title="Email Integration (Gmail SMTP)" icon={<FiMail size={14} />}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="grid-cols-2-sm">
             <Field label="📧 Gmail Address">
               <input className="input-field" type="email" value={settings.smtpUser} onChange={e => update('smtpUser', e.target.value)} placeholder="you@gmail.com" />
             </Field>
@@ -447,7 +447,7 @@ export const SettingsPage: React.FC = () => {
 
         {/* ── 6. Automation Quick-Actions ───────────────────────────── */}
         <Section title="Automation Control" icon={<FiZap size={14} />}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <div className="grid-cols-2-sm" style={{ gap: 10 }}>
             <a href="/workflows/new" style={{ textDecoration: 'none' }}>
               <button className="btn-secondary" style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}>
                 <HiOutlineCpuChip size={13} /> Deploy New AI Employee

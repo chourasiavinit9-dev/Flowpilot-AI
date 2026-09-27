@@ -335,7 +335,7 @@ export const EscalationsPage: React.FC = () => {
                     </div>
 
                     {/* Action Buttons: Approve / Edit / Reject */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div className="escalation-actions">
                       <button
                         className="btn-green"
                         onClick={() => handleApproveJob(job)}
@@ -418,7 +418,7 @@ export const EscalationsPage: React.FC = () => {
                       </p>
                     </div>
 
-                    <div style={{ display: 'flex', gap: 10 }}>
+                    <div className="escalation-actions">
                       <button
                         className="btn-green"
                         onClick={() => handleResolveOther(run.id, true)}

@@ -329,7 +329,7 @@ export const WorkflowGenPage: React.FC<WorkflowGenPageProps> = () => {
             </div>
 
             <div style={{ padding: 20 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
+              <div className="grid-cols-2-sm" style={{ marginBottom: 14 }}>
                 {/* Role */}
                 <div>
                   <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>

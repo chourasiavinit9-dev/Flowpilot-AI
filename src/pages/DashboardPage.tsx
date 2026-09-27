@@ -292,7 +292,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Main 2-Column Section */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: 16, marginBottom: 18 }}>
+      <div className="dashboard-main-grid">
 
         {/* Left Column: Active Job Matches / Workflows Table */}
         <div className="card">
@@ -535,7 +535,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Bottom Row: Integrations & Live Activity Telemetry */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+      <div className="dashboard-bottom-grid">
         {/* Integrations Grid */}
         <div className="card">
           <div className="card-header">
@@ -547,7 +547,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="card-body" style={{ paddingTop: 12 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+            <div className="integrations-grid">
               {INTEGRATION_ICONS.map(tool => (
                 <div
                   key={tool.name}

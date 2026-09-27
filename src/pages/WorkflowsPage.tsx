@@ -147,7 +147,7 @@ export const WorkflowsPage: React.FC = () => {
       )}
 
       {/* Workflow Cards Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
         {filteredWorkflows.map(wf => {
           const isRunning = runningId === wf.id;
           const icon = TRIGGER_ICON[wf.trigger_type] ?? '🔗';

@@ -33,7 +33,7 @@ export const ExecutionsPage: React.FC = () => {
             {executions.length} autonomous pipelines tracked in real-time across AI Employee departments
           </p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <FiFilter size={13} style={{ color: 'var(--text-tertiary)' }} />
           {['all', 'running', 'completed', 'escalated', 'failed'].map(s => (
             <button
@@ -53,7 +53,7 @@ export const ExecutionsPage: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: 16 }}>
+      <div className="executions-layout-grid">
         {/* Table */}
         <div className="card">
           {/* Header */}
